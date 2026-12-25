@@ -9,7 +9,12 @@ import { fileURLToPath } from "node:url";
 // output is identical on every run.
 
 const here = dirname(fileURLToPath(import.meta.url));
-const source = join(here, "POSTS.json");
+// In the grader the repository sits at /bot and output goes to /output;
+// MAKEFUN_BOT_DIR / MAKEFUN_OUTPUT_DIR stand in for those when running
+// anywhere else. Without them, POSTS.json is read from beside this file.
+const botDir = process.env.MAKEFUN_BOT_DIR ?? here;
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const source = join(botDir, "POSTS.json");
 
 const data: unknown = JSON.parse(readFileSync(source, "utf8"));
 if (typeof data !== "object" || data === null || !("posts" in data)) {
@@ -31,6 +36,6 @@ for (const post of posts) {
   seen.add(post);
 }
 
-mkdirSync("/output", { recursive: true });
-copyFileSync(source, "/output/POSTS.json");
-console.log(`Wrote /output/POSTS.json (${posts.length} posts)`);
+mkdirSync(outputDir, { recursive: true });
+copyFileSync(source, join(outputDir, "POSTS.json"));
+console.log(`Wrote POSTS.json to ${outputDir} (${posts.length} posts)`);
